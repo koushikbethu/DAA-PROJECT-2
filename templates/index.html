@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Combinatorial Optimization Compendium</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .form-group select,
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group select:focus,
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            width: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .results-card {
+            grid-column: 1 / -1;
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: none;
+        }
+
+        .results-card.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .algorithm-info {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .algorithm-info h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .algorithm-info p {
+            line-height: 1.6;
+            color: #666;
+        }
+
+        .parameter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .chart-container {
+            margin-top: 20px;
+            height: 400px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            position: relative;
+        }
+
+        .chart-container canvas {
+            max-height: 100%;
+            width: 100% !important;
+            height: auto !important;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .parameter-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧮 Combinatorial Optimization Compendium</h1>
+            <p>Compare algorithmic approaches for solving combinatorial optimization problems</p>
+        </div>
+
+        <div class="main-content">
+            <!-- Algorithm Selection Card -->
+            <div class="card">
+                <h2>Algorithm Selection</h2>
+                <div class="form-group">
+                    <label for="algorithm-select">Choose an optimization algorithm:</label>
+                    <select id="algorithm-select">
+                        <option value="">Select an algorithm...</option>
+                        <option value="greedy">Greedy Algorithm</option>
+                        <option value="divide_conquer">Divide & Conquer</option>
+                        <option value="dynamic_programming">Dynamic Programming</option>
+                        <option value="backtracking">Backtracking Search</option>
+                        <option value="branch_bound">Branch & Bound</option>
+                    </select>
+                </div>
+
+                <div id="algorithm-info" class="algorithm-info" style="display: none;">
+                    <h3 id="algorithm-title">Algorithm Information</h3>
+                    <p id="algorithm-description">Select an algorithm to see its description.</p>
+                </div>
+            </div>
+
+            <!-- Problem Selection Card -->
+            <div class="card">
+                <h2>Problem Selection</h2>
+                <div class="form-group">
+                    <label for="problem-select">Choose a combinatorial problem:</label>
+                    <select id="problem-select">
+                        <option value="">Select a problem...</option>
+                    </select>
+                </div>
+
+                <div id="problem-info" class="algorithm-info" style="display: none;">
+                    <h3 id="problem-title">Problem Information</h3>
+                    <p id="problem-description">Select a problem to see its description.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <!-- Parameters Card -->
+            <div class="card" style="grid-column: 1 / -1;">
+                <h2>Problem Parameters</h2>
+                <div id="parameters-container">
+                    <p style="color: #666; text-align: center; padding: 20px;">
+                        Select both an algorithm and a problem to configure parameters.
+                    </p>
+                </div>
+                <button id="solve-btn" class="btn" disabled>Run Optimization</button>
+            </div>
+        </div>
+
+        <!-- Results Card -->
+        <div id="results-card" class="results-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2>Optimization Results</h2>
+                <button id="clear-results-btn" class="btn" style="width: auto; padding: 10px 20px; font-size: 14px;">Clear Results</button>
+            </div>
+            <div id="loading" class="loading" style="display: none;">
+                <div class="spinner"></div>
+                <p>Running optimization algorithm...</p>
+            </div>
+            <div id="results-content" style="display: none;">
+                <div id="solution-info"></div>
+                <div class="chart-container">
+                    <canvas id="performance-chart" width="400" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
